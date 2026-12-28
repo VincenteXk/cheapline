@@ -43,13 +43,23 @@ def config_path() -> Path:
 def load_config() -> dict[str, Any]:
     path = config_path()
     if not path.exists():
-        return {"default_device": None, "devices": {}, "sessions": {}}
+        return {"host_id": None, "default_device": None, "devices": {}, "sessions": {}}
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
+    data.setdefault("host_id", None)
     data.setdefault("default_device", None)
     data.setdefault("devices", {})
     data.setdefault("sessions", {})
     return data
+
+
+def ensure_host_id(cfg: dict[str, Any]) -> str:
+    host_id = cfg.get("host_id")
+    if isinstance(host_id, str) and host_id.strip():
+        return host_id.strip()
+    host_id = f"hst_{secrets.token_hex(12)}"
+    cfg["host_id"] = host_id
+    return host_id
 
 
 def save_config(cfg: dict[str, Any]) -> None:
@@ -145,10 +155,12 @@ def read_message_arg(positional: str | None, use_stdin: bool) -> str:
 def cmd_pair(args: argparse.Namespace) -> int:
     server = (args.server or os.environ.get(SERVER_ENV) or DEFAULT_SERVER).rstrip("/")
     label = (args.label or socket.gethostname() or "Agent").strip()[:80]
+    cfg = load_config()
+    host_id = ensure_host_id(cfg)
     _, res = request_json(
         "POST",
         f"{server}/v1/pair",
-        body={"code": args.code.strip(), "label": label},
+        body={"code": args.code.strip(), "label": label, "host_id": host_id},
         timeout=15.0,
     )
     device_id = res["device_id"]
@@ -156,7 +168,6 @@ def cmd_pair(args: argparse.Namespace) -> int:
     client_id = res["client_id"]
     client_key = res["client_key"]
 
-    cfg = load_config()
     cfg["devices"][device_id] = {
         "name": device_name,
         "server": server,
