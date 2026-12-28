@@ -302,6 +302,32 @@ def cmd_send(args: argparse.Namespace) -> int:
     return 0
 
 
+def _report_api_error(e: ApiError, *, session_id: str | None = None) -> int:
+    if e.status in (401, 403):
+        print(
+            "Authorization revoked or invalid. Ask the user to copy a fresh pairing prompt "
+            "from the Radiobed app and run pair.",
+            file=sys.stderr,
+        )
+        return 2
+    if e.status == 410:
+        if "pair_code" in str(e):
+            print(
+                "Pairing code is invalid or expired. Ask the user to copy a fresh pairing prompt "
+                "from the Radiobed app.",
+                file=sys.stderr,
+            )
+            return 1
+        target = f" {session_id}" if session_id else ""
+        print(
+            f"Session{target} is already closed; stop listening on it and open a new session if needed.",
+            file=sys.stderr,
+        )
+        return 3
+    print(f"API error ({e.status}): {e}", file=sys.stderr)
+    return 1
+
+
 def _listen_loop(
     cfg: dict[str, Any],
     session_id: str,
@@ -321,7 +347,10 @@ def _listen_loop(
         if deadline is not None:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                print(json.dumps({"ok": False, "error": "timeout"}, ensure_ascii=False), file=sys.stderr)
+                print(
+                    f"Timed out waiting for a reply on {session_id}. Re-run listen if you still expect a reply.",
+                    file=sys.stderr,
+                )
                 return 124
             slice_sec = min(slice_sec, remaining)
 
@@ -339,15 +368,8 @@ def _listen_loop(
             )
             backoff = 2.0
         except ApiError as e:
-            if e.status in (401, 403):
-                print(
-                    f"Authorization revoked or invalid ({e.status}: {e}). Re-pair from the Radiobed app.",
-                    file=sys.stderr,
-                )
-                return 2
-            if e.status == 410:
-                print(f"Session already closed ({e}).", file=sys.stderr)
-                return 3
+            if e.status in (401, 403, 410):
+                return _report_api_error(e, session_id=session_id)
             time.sleep(backoff)
             backoff = min(backoff * 2.0, 15.0)
             continue
@@ -503,8 +525,7 @@ def main() -> int:
     try:
         return args.func(args)
     except ApiError as e:
-        print(f"API error ({e.status}): {e}", file=sys.stderr)
-        return 1
+        return _report_api_error(e, session_id=getattr(args, "session_id", None))
     except KeyboardInterrupt:
         return 130
 
