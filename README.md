@@ -17,7 +17,13 @@ npx skills add VincenteXk/radiobed
 
 ### Manual install (no Node.js required)
 
-Download `https://github.com/VincenteXk/radiobed/archive/refs/heads/main.tar.gz` and copy `skills/radiobed/` into your agent platform's skills directory:
+Clone this repository directly into your agent platform's skills directory as `radiobed/`:
+
+```bash
+git clone https://github.com/VincenteXk/radiobed.git ~/.agents/skills/radiobed
+```
+
+Or download `https://github.com/VincenteXk/radiobed/archive/refs/heads/main.tar.gz` and extract it to one of the platform paths below:
 
 - Cross-agent standard: `~/.agents/skills/radiobed/`
 - Claude Code: `~/.claude/skills/radiobed/`

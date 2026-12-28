@@ -4,6 +4,7 @@ description: >-
   Communicate with the user on their Radiobed mobile app across coding agent sessions.
   Use when the user asks to pair with Radiobed, send progress or questions to their phone,
   continue a conversation on mobile, or wait on standby for a reply from their phone.
+license: MIT
 compatibility: Requires Python 3.9+ (standard library only, no third-party packages).
 ---
 

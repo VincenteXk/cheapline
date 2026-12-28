@@ -82,9 +82,10 @@ def save_config(cfg: dict[str, Any]) -> None:
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, message: str):
+    def __init__(self, status: int, message: str, error_code: str | None = None):
         super().__init__(message)
         self.status = status
+        self.error_code = error_code
 
 
 def request_json(
@@ -113,12 +114,16 @@ def request_json(
     except urllib.error.HTTPError as e:
         raw = e.read()
         detail = raw.decode("utf-8", errors="replace").strip()
+        error_code: str | None = None
         try:
             parsed = json.loads(detail)
-            detail = str(parsed.get("error", detail))
-        except Exception:
+            err = parsed.get("error")
+            if isinstance(err, str) and err:
+                error_code = err
+                detail = err
+        except (ValueError, AttributeError):
             pass
-        raise ApiError(e.code, detail or f"HTTP {e.code}") from None
+        raise ApiError(e.code, detail or f"HTTP {e.code}", error_code=error_code) from None
 
 
 def resolve_device(
@@ -221,13 +226,14 @@ def _send_message(
     device_id: str | None = None,
     title: str | None = None,
     agent: str | None = None,
+    persist_meta: bool = True,
 ) -> dict[str, Any]:
     resolved_dev_id, dev = resolve_device(cfg, device_id=device_id, session_id=session_id)
     sess_meta = (cfg.get("sessions") or {}).get(session_id) or {}
     final_title = title or sess_meta.get("title")
     final_agent = agent or sess_meta.get("agent")
 
-    if final_title or final_agent or session_id not in cfg["sessions"]:
+    if persist_meta and (final_title or final_agent or session_id not in cfg["sessions"]):
         cfg["sessions"][session_id] = {
             "device_id": resolved_dev_id,
             "title": final_title,
@@ -279,6 +285,7 @@ def cmd_open(args: argparse.Namespace) -> int:
             device_id=dev_id,
             title=args.title,
             agent=args.agent,
+            persist_meta=False,
         )
         result["message_id"] = send_res.get("id")
         result["phone_online"] = send_res.get("phone_online")
@@ -311,7 +318,7 @@ def _report_api_error(e: ApiError, *, session_id: str | None = None) -> int:
         )
         return 2
     if e.status == 410:
-        if "pair_code" in str(e):
+        if e.error_code == "pair_code_invalid_or_expired":
             print(
                 "Pairing code is invalid or expired. Ask the user to copy a fresh pairing prompt "
                 "from the Radiobed app.",
