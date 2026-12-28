@@ -18,7 +18,9 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_PULL_SLICE_SEC = 25
+DEFAULT_SERVER = "https://radiobed.thoughtdom.com"
 CONFIG_ENV = "RADIOBED_CONFIG"
+SERVER_ENV = "RADIOBED_SERVER"
 
 
 def _configure_stdio() -> None:
@@ -141,7 +143,7 @@ def read_message_arg(positional: str | None, use_stdin: bool) -> str:
 
 
 def cmd_pair(args: argparse.Namespace) -> int:
-    server = args.server.rstrip("/")
+    server = (args.server or os.environ.get(SERVER_ENV) or DEFAULT_SERVER).rstrip("/")
     label = (args.label or socket.gethostname() or "Agent").strip()[:80]
     _, res = request_json(
         "POST",
@@ -430,7 +432,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("pair", help="Pair this machine with a Radiobed phone")
-    sp.add_argument("--server", required=True, help="Relay server base URL")
+    sp.add_argument(
+        "--server",
+        help=f"Relay server base URL (default: ${SERVER_ENV} or {DEFAULT_SERVER})",
+    )
     sp.add_argument("--code", required=True, help="One-time pair code from the phone")
     sp.add_argument("--label", help="Friendly label for this machine")
     sp.set_defaults(func=cmd_pair)

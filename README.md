@@ -17,7 +17,7 @@ npx skills add VincenteXk/radiobed
 
 ### Manual install (no Node.js required)
 
-Download this repository and copy `skills/radiobed/` into your agent platform's skills directory:
+Download the tarball (`https://github.com/VincenteXk/radiobed/archive/refs/heads/main.tar.gz`) and copy `skills/radiobed/` into your agent platform's skills directory:
 
 - Cross-agent standard: `~/.agents/skills/radiobed/`
 - Claude Code: `~/.claude/skills/radiobed/`
@@ -27,9 +27,9 @@ Download this repository and copy `skills/radiobed/` into your agent platform's 
 
 ## Pairing with the Radiobed Mobile App
 
-1. Open the **Radiobed** app on your phone and open **Settings → Pair new device** (or tap **Pair device** on the empty home screen).
+1. Open the **Radiobed** app on your phone and open **Settings → `+`** next to Authorized Devices (or tap **Pair device** on the empty home screen).
 2. Copy the pairing prompt and paste it to your coding agent (the one-time code stays valid for 5 minutes even after you switch apps).
-3. The agent installs the skill (if needed), exchanges the one-time code for a persistent client key saved locally in `~/.radiobed/config.json`, and sends a greeting to verify the connection.
+3. The agent installs the skill (if needed), exchanges the one-time code against the default relay (`https://radiobed.thoughtdom.com`, overridable via `--server` or `RADIOBED_SERVER`), stores the client key locally in `~/.radiobed/config.json`, and sends a greeting to confirm connectivity.
 
 Credentials are stored outside the skill directory (`~/.radiobed/config.json`, mode `0600`) so updating the skill never erases your pairing and secrets never enter your git repository or LLM chat history.
 

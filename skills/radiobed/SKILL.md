@@ -20,10 +20,11 @@ Use `python3` on macOS/Linux and `python` on Windows. Below `<cli>` stands for `
   ```bash
   python3 <cli> status
   ```
-- **Pair with phone** (one-time code valid for 5 min)
+- **Pair with phone** (one-time code valid for 5 min; defaults to `https://radiobed.thoughtdom.com`)
   ```bash
-  python3 <cli> pair --server <url> --code <code>
+  python3 <cli> pair --code <code>
   ```
+  Pass `--server <url>` only when targeting a custom or local relay server.
 - **Open a new conversation session** (one `session_id` per independent task/agent thread; keep it in your context)
   ```bash
   python3 <cli> open --agent "<your platform name>" --title "<short task title>"
@@ -53,11 +54,19 @@ Use `python3` on macOS/Linux and `python` on Windows. Below `<cli>` stands for `
   python3 <cli> close <session_id> ["<optional closing note>"]
   ```
 
+## Mobile Communication Style
+
+The user reads your messages in a mobile IM app—often away from their desk or winding down—so optimize for fast glanceability rather than desktop-length reports:
+
+- **Lead with the point**: Put the conclusion, answer, or decision needed in the first line; omit conversational preambles (no "Sure! Here's a summary...").
+- **Keep one message within a phone screen**: Distill root causes and key file names instead of dumping raw stack traces, long logs, or full diffs; use short bullets or inline code spans.
+- **Match the user's language and tone**: Reply in the same language the user writes in, naturally and concisely.
+- **Make next actions explicit**: When waiting on a choice, list the concrete options cleanly before starting `listen`.
+
 ## Operating Rules
 
-1. **Overnight / idle standby (0 tokens)**: When the user expects a delayed reply or puts you on standby, run `listen <session_id>` (or `ask`) as a **background command** if your runtime notifies you on command completion, then end your turn and wait for the completion callback. Never poll in a sleep loop.
-2. **One session per task**: Reuse the same `session_id` throughout the same conversation so mobile chat history stays grouped cleanly. Include `--agent` (e.g. `Claude Code`, `Cursor`, `Codex`, `Antigravity`) and a concise `--title` on `open`.
-3. **Close when done**: When a task is completely finished and you will not listen on this session again, run `close <session_id>` so the phone clearly marks the conversation as ended.
-4. **Mobile-friendly messages**: Lead with the conclusion or question; keep messages concise and scannable with clean Markdown (lists/code spans rather than giant dumps).
-5. **First-time pairing prompt**: When the user pastes a Radiobed pairing prompt, run `pair`, then `open --agent "<your platform>" --title "Connected" --message "<brief greeting>"` so the user sees confirmation on their phone immediately.
-6. **Revoked key**: If any command exits with an unauthorized/revoked error, tell the user to open the Radiobed pairing sheet and paste a fresh pairing prompt.
+1. **Overnight / idle standby (0 tokens)**: When waiting for a delayed reply or staying on standby, run `listen <session_id>` (or `ask`) as a **background command** (not a daemon—it exits `0` on reply) if your runtime notifies you on command completion, then end your turn and wait for the callback. Never poll in a sleep loop.
+2. **One session per task**: Reuse the same `session_id` throughout the same task so mobile chat history stays grouped cleanly. Pass `--agent` (e.g. `Claude Code`, `Cursor`, `Codex`, `Antigravity`) and a concise `--title` on `open`.
+3. **Close when done**: When a task is completely finished and you will not listen on this session again, run `close <session_id>` so the phone marks the conversation as ended.
+4. **Pairing prompt**: When the user pastes a Radiobed pairing code, run `pair --code <code>`, then immediately `open --agent "<your platform>" --title "<short title>" --message "<brief greeting>"` to confirm connectivity on their phone (and start background `listen` if they plan to continue chatting from mobile).
+5. **Revoked key**: If any command exits with an unauthorized/revoked error, tell the user to copy a fresh pairing prompt from the Radiobed app.
