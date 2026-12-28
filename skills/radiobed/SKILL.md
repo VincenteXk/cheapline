@@ -20,7 +20,7 @@ Use `python3` on macOS/Linux and `python` on Windows. Below `<cli>` stands for `
   ```bash
   python3 <cli> status
   ```
-- **Pair with phone** (user must keep the phone Pair screen open; code expires in 5 min)
+- **Pair with phone** (one-time code valid for 5 min)
   ```bash
   python3 <cli> pair --server <url> --code <code>
   ```

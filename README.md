@@ -27,9 +27,9 @@ Download this repository and copy `skills/radiobed/` into your agent platform's 
 
 ## Pairing with the Radiobed Mobile App
 
-1. Open the **Radiobed** app on your phone and open the **Pair** screen.
-2. Tap **Copy pairing prompt** and paste it to your coding agent.
-3. Keep the Pair screen open for a few seconds — the agent installs the skill (if needed), exchanges the one-time code for a persistent client key saved locally in `~/.radiobed/config.json`, and sends a greeting to verify the connection.
+1. Open the **Radiobed** app on your phone and tap **`+`** to open the pairing sheet.
+2. Copy the pairing prompt and paste it to your coding agent (the one-time code stays valid for 5 minutes even after you switch apps).
+3. The agent installs the skill (if needed), exchanges the one-time code for a persistent client key saved locally in `~/.radiobed/config.json`, and sends a greeting to verify the connection.
 
 Credentials are stored outside the skill directory (`~/.radiobed/config.json`, mode `0600`) so updating the skill never erases your pairing and secrets never enter your git repository or LLM chat history.
 
