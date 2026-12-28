@@ -27,7 +27,7 @@ Download this repository and copy `skills/radiobed/` into your agent platform's 
 
 ## Pairing with the Radiobed Mobile App
 
-1. Open the **Radiobed** app on your phone and tap **`+`** to open the pairing sheet.
+1. Open the **Radiobed** app on your phone and open **Settings → Pair new device** (or tap **Pair device** on the empty home screen).
 2. Copy the pairing prompt and paste it to your coding agent (the one-time code stays valid for 5 minutes even after you switch apps).
 3. The agent installs the skill (if needed), exchanges the one-time code for a persistent client key saved locally in `~/.radiobed/config.json`, and sends a greeting to verify the connection.
 
