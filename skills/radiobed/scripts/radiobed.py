@@ -332,6 +332,9 @@ def _listen_loop(
                     file=sys.stderr,
                 )
                 return 2
+            if e.status == 410:
+                print(f"Session already closed ({e}).", file=sys.stderr)
+                return 3
             time.sleep(backoff)
             backoff = min(backoff * 2.0, 15.0)
             continue
@@ -387,6 +390,41 @@ def cmd_ask(args: argparse.Namespace) -> int:
     return _listen_loop(cfg, args.session_id, device_id=args.device, timeout_sec=args.timeout)
 
 
+def cmd_close(args: argparse.Namespace) -> int:
+    message = ""
+    if args.stdin:
+        message = sys.stdin.read().strip()
+    elif args.message:
+        message = args.message.strip()
+
+    cfg = load_config()
+    _, dev = resolve_device(cfg, device_id=args.device, session_id=args.session_id)
+    sess_meta = (cfg.get("sessions") or {}).get(args.session_id) or {}
+
+    payload: dict[str, Any] = {"session_id": args.session_id}
+    if message:
+        payload["message"] = message
+    if sess_meta.get("agent"):
+        payload["agent_name"] = sess_meta["agent"]
+    if sess_meta.get("title"):
+        payload["session_title"] = sess_meta["title"]
+
+    _, res = request_json(
+        "POST",
+        f"{dev['server']}/v1/agent/close",
+        token=dev["client_key"],
+        body=payload,
+        timeout=15.0,
+    )
+
+    if args.session_id in cfg.get("sessions", {}):
+        del cfg["sessions"][args.session_id]
+        save_config(cfg)
+
+    print(json.dumps(res, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="radiobed", description="Radiobed CLI for coding agents")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -431,6 +469,13 @@ def build_parser() -> argparse.ArgumentParser:
     sa.add_argument("--timeout", type=float, default=0.0)
     sa.add_argument("--device")
     sa.set_defaults(func=cmd_ask)
+
+    sc = sub.add_parser("close", help="End a session and lock replies on the phone")
+    sc.add_argument("session_id")
+    sc.add_argument("message", nargs="?", help="Optional closing message")
+    sc.add_argument("--stdin", action="store_true")
+    sc.add_argument("--device")
+    sc.set_defaults(func=cmd_close)
 
     return p
 

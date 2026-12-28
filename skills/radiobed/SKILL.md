@@ -48,11 +48,16 @@ Use `python3` on macOS/Linux and `python` on Windows. Below `<cli>` stands for `
   ```bash
   python3 <cli> ask <session_id> "<question>"
   ```
+- **End a conversation permanently** (locks the mobile input so the user will not reply to a finished agent)
+  ```bash
+  python3 <cli> close <session_id> ["<optional closing note>"]
+  ```
 
 ## Operating Rules
 
 1. **Overnight / idle standby (0 tokens)**: When the user expects a delayed reply or puts you on standby, run `listen <session_id>` (or `ask`) as a **background command** if your runtime notifies you on command completion, then end your turn and wait for the completion callback. Never poll in a sleep loop.
 2. **One session per task**: Reuse the same `session_id` throughout the same conversation so mobile chat history stays grouped cleanly. Include `--agent` (e.g. `Claude Code`, `Cursor`, `Codex`, `Antigravity`) and a concise `--title` on `open`.
-3. **Mobile-friendly messages**: Lead with the conclusion or question; keep messages concise and scannable with clean Markdown (lists/code spans rather than giant dumps).
-4. **First-time pairing prompt**: When the user pastes a Radiobed pairing prompt, run `pair`, then `open --agent "<your platform>" --title "Connected" --message "<brief greeting>"` so the user sees confirmation on their phone immediately.
-5. **Revoked key**: If any command exits with an unauthorized/revoked error, tell the user to open the phone Pair screen and paste a fresh pairing prompt.
+3. **Close when done**: When a task is completely finished and you will not listen on this session again, run `close <session_id>` so the phone clearly marks the conversation as ended.
+4. **Mobile-friendly messages**: Lead with the conclusion or question; keep messages concise and scannable with clean Markdown (lists/code spans rather than giant dumps).
+5. **First-time pairing prompt**: When the user pastes a Radiobed pairing prompt, run `pair`, then `open --agent "<your platform>" --title "Connected" --message "<brief greeting>"` so the user sees confirmation on their phone immediately.
+6. **Revoked key**: If any command exits with an unauthorized/revoked error, tell the user to open the Radiobed pairing sheet and paste a fresh pairing prompt.
