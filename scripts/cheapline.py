@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency CLI for the Radiobed relay."""
+"""Zero-dependency CLI for the Cheapline relay."""
 
 from __future__ import annotations
 
@@ -18,9 +18,9 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_PULL_SLICE_SEC = 25
-DEFAULT_SERVER = "https://radiobed.thoughtdom.com"
-CONFIG_ENV = "RADIOBED_CONFIG"
-SERVER_ENV = "RADIOBED_SERVER"
+DEFAULT_SERVER = "https://cheapline.thoughtdom.com"
+CONFIG_ENV = "CHEAPLINE_CONFIG"
+SERVER_ENV = "CHEAPLINE_SERVER"
 
 
 def _configure_stdio() -> None:
@@ -35,7 +35,7 @@ def _configure_stdio() -> None:
 
 def config_path() -> Path:
     override = os.environ.get(CONFIG_ENV)
-    return Path(override).expanduser() if override else Path.home() / ".radiobed" / "config.json"
+    return Path(override).expanduser() if override else Path.home() / ".cheapline" / "config.json"
 
 
 def load_config() -> dict[str, Any]:
@@ -83,7 +83,7 @@ def request_json(
     body: dict[str, Any] | None = None,
     timeout: float = 15.0,
 ) -> tuple[int, Any]:
-    headers = {"Accept": "application/json", "User-Agent": "radiobed-cli/2"}
+    headers = {"Accept": "application/json", "User-Agent": "cheapline-cli/2"}
     data: bytes | None = None
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -286,7 +286,7 @@ def _listen_loop(cfg: dict[str, Any], session_id: str, timeout_sec: float, rearm
         print("\n\n".join(m["content"] for m in messages), flush=True)
         if rearm_hint:
             print(
-                f"\n[radiobed session={session_id}] Start background `listen {session_id}` first before working if your runtime supports background notifications.",
+                f"\n[cheapline session={session_id}] Start background `listen {session_id}` first before working if your runtime supports background notifications.",
                 flush=True,
             )
         ack_messages(server, token, [m["id"] for m in messages if m.get("id")])
@@ -354,7 +354,7 @@ def cmd_close(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="radiobed", description="Radiobed CLI for coding agents")
+    p = argparse.ArgumentParser(prog="cheapline", description="Cheapline CLI for coding agents")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("status", help="Show paired devices and active sessions").set_defaults(func=cmd_status)
