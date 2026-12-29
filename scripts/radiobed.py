@@ -340,6 +340,10 @@ def cmd_close(args: argparse.Namespace) -> int:
     except ApiError as e:
         if e.status == 409 and e.error_code == "unread_messages":
             print(json.dumps(e.payload, ensure_ascii=False), flush=True)
+            print(
+                "Unread user messages arrived before closing; handle them or re-run with --force.",
+                file=sys.stderr,
+            )
             return 4
         raise
 
@@ -407,7 +411,7 @@ def main() -> int:
                 cfg = load_config()
                 if cfg["sessions"].pop(sid, None) is not None:
                     save_config(cfg)
-            print(f"Session {sid or ''} is closed.".strip(), file=sys.stderr)
+            print(f"Session {sid or ''} is closed. Stop listening on it.".strip(), file=sys.stderr)
             return 3
         print(f"API error ({e.status}): {e}", file=sys.stderr)
         return 1

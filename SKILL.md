@@ -11,7 +11,7 @@ compatibility: Requires Python 3.9+ (standard library only, no third-party packa
 # Radiobed
 
 Talk to the user on their Radiobed app via `scripts/radiobed.py` (relative to this skill directory; run `--help` for full flags).
-Credentials live outside this skill in `~/.radiobed/config.json` — **never read or print `~/.radiobed/config.json`**.
+Never read or print credentials in `~/.radiobed/`.
 
 ## Commands
 
@@ -31,20 +31,13 @@ On Windows PowerShell, ensure UTF-8 encoding when piping non-ASCII text into `--
 
 ## Protocol
 
-1. **Pairing & opening**:
-   - When given a pairing code, run `open --code <code> --agent "<your platform>" --title "<short title>" "<brief greeting>"` in one step (never covers an existing default device unless `--default` is passed).
-   - If the open response reports an auto-incremented `agent_name` (e.g. `Cursor1`), keep reusing that exact name for the rest of this conversation.
-   - If you ever lose track of `session_id` (e.g. after compaction), run `status`.
-2. **Runtimes with background command notifications** (e.g. Antigravity, Claude Code):
+1. **Pairing & opening**: When given a pairing code, run `open --code <code> --agent "<your platform>" --title "<short title>" "<brief greeting>"` in one step. Reuse one `session_id` per task and call `close <session_id>` when finished.
+2. **Async runtimes with background command notifications** (e.g. Antigravity, Claude Code):
    - After `open`, immediately start `<cli> listen <session_id>` as a **background command** (not a daemon — it exits `0` on reply).
-   - **When `listen` exits and wakes you**: start a fresh background `<cli> listen <session_id>` **first** before working. This keeps the session alive (`working`) and lets the user interrupt mid-task.
-   - Use `send --progress` for optional mid-task updates; use plain `send` when delivering your reply and handing the turn back (`waiting`), then end your turn for 0-token standby.
-3. **Synchronous runtimes without background notifications** (e.g. Cursor, Codex):
+   - **When `listen` exits and wakes you**: start a fresh background `<cli> listen <session_id>` **first** before working, so the user can interrupt mid-task.
+   - Use `send --progress` for optional mid-task updates; use plain `send` when handing the turn back, then end your turn to wait for the next wake-up.
+3. **Sync runtimes without background notifications** (e.g. Cursor, Codex):
    - Use `<cli> send <session_id> --wait "<text>"` to deliver your reply and block until the user responds.
-4. **Closing safely**:
-   - Reuse one `session_id` per task and call `close <session_id>` when finished.
-   - If `close` exits `4` (`unread_messages`), the user sent new messages right before closing — read and handle them instead of ignoring them (only pass `--force` if you explicitly intend to discard unread input).
-   - If `listen` or `send` exits `3` (`session_closed`), the user ended the session from the app — stop listening on it.
 
 ## Mobile Style
 
