@@ -1,11 +1,10 @@
 # Radiobed Skill
 
-Turn your phone into a lightweight, multi-session IM client for any coding agent (**Claude Code, Cursor, Codex, Antigravity, Gemini CLI**, and any agent supporting [Agent Skills](https://agentskills.io)).
+Turn your phone into a lightweight `1 Human ↔ 1 Agent` communication bridge for any coding agent (**Claude Code, Cursor, Codex, Antigravity, Gemini CLI**, and any agent supporting [Agent Skills](https://agentskills.io)).
 
-- **Zero-dependency CLI**: single-file Python 3 standard-library script (`scripts/radiobed.py`) — no `pip install`, no virtualenv.
-- **0-token standby**: run `listen` as a background command in your coding agent and wake it the moment you reply from your phone.
-- **Multi-agent IM**: concurrent sessions from different coding agents appear as separate chats on your phone with live waiting/working states and collapsible ended sessions.
-- **One-paste pairing**: copy a 2-line pairing prompt from the Radiobed mobile app and paste it to any agent.
+- **Zero-dependency CLI**: single-file Python 3 standard-library script (`scripts/radiobed.py`) — 5 commands (`status`, `open`, `send`, `listen`, `close`), no `pip install`, no virtualenv.
+- **0-token standby & mid-task interruption**: run `listen` in the background on async runtimes (or `send --wait` on sync runtimes) with accurate 4-state tracking (`waiting`, `working`, `offline`, `closed`).
+- **One-step pairing & multi-device safe**: copy a 2-line pairing prompt from the Radiobed app and paste it to any agent (`open --code <code>`); pairing a friend's phone never overwrites your default device.
 
 ## Install
 
@@ -33,14 +32,14 @@ Or download `https://github.com/VincenteXk/radiobed/archive/refs/heads/main.tar.
 
 ## Pair with the Radiobed App
 
-1. Open **Radiobed** on your phone and tap **Settings → `+`** (or **Pair device** on an empty home screen).
+1. Open **Radiobed** on your phone and tap **Settings → `+`** (or the empty-state button).
 2. Copy the pairing prompt and paste it into your coding agent (codes stay valid for 5 minutes even if you switch apps).
-3. The agent installs the skill if needed, pairs with your phone, and sends a greeting to confirm connectivity.
+3. The agent runs `open --code <code>` to pair and open your first session in one step.
 
 ## Security & Privacy
 
 - Credentials and host identity live outside the skill directory in `~/.radiobed/config.json` (mode `0600`), so updating the skill never erases pairings and secrets never enter your repo or LLM context.
-- The cloud relay holds only in-flight messages until acknowledged, and re-pairing from the same host automatically rotates and revokes the previous key.
+- The cloud relay stores no long-term chat history — only lightweight session metadata and in-flight messages until acknowledged. Re-pairing from the same host automatically rotates and revokes the previous key.
 
 ## License
 
