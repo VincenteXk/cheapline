@@ -38,8 +38,9 @@ Or download `https://github.com/VincenteXk/cheapline/archive/refs/heads/main.tar
 
 ## Security & Privacy
 
+- **End-to-end encrypted (RFC 8439 ChaCha20-Poly1305)**: message bodies and session titles are encrypted locally with a per-device 256-bit key exchanged out-of-band inside the pairing prompt (`<code.key>`). The relay never sees your E2EE key or plaintext.
 - Credentials and host identity live outside the skill directory in `~/.cheapline/config.json` (mode `0600`), so updating the skill never erases pairings and secrets never enter your repo or LLM context.
-- The cloud relay stores no long-term chat history — only lightweight session metadata and in-flight messages until acknowledged. Re-pairing from the same host automatically rotates and revokes the previous key.
+- The cloud relay stores no long-term chat history — only lightweight session metadata and in-flight ciphertext until acknowledged. Re-pairing from the same host automatically rotates and revokes the previous key.
 
 ## License
 
