@@ -19,7 +19,7 @@ Credentials live outside this skill in `~/.cheapline/config.json` — **never re
 
 | Task | Command |
 | :--- | :--- |
-| Start session (pair in 1 step if given code) | `<cli> open [--code <code>] [--to <device>] --agent "<platform>" --title "<short title>" ["<initial msg>"]` |
+| Start session (pair in 1 step if given code) | `<cli> open [--code <code>] [--to <device>] --agent "<agent name>" --title "<short title>" ["<initial msg>"]` |
 | Send reply (hand turn back to user) | `<cli> send <session_id> "<text>"` (or `--stdin` for multi-line / Markdown) |
 | Send progress (still working) | `<cli> send <session_id> --progress "<status update>"` |
 | Send & block for reply (sync runtimes) | `<cli> send <session_id> --wait "<text>"` |
@@ -32,7 +32,7 @@ On Windows PowerShell, ensure UTF-8 encoding when piping non-ASCII text into `--
 ## Protocol
 
 1. **Opening**:
-   - Start a session with `open --agent "<your platform>" --title "<short title>" "<brief greeting>"` (add `--code <code>` if given a pairing code).
+   - Start a session with `open --agent "<your name>" --title "<short title>" "<brief greeting>"` (`--agent` e.g. `Claude Code`, `Hermes`; add `--code <code>` if given a pairing code).
 2. **Runtimes with background command notifications** (e.g. Antigravity, Claude Code):
    - After `open`, immediately start `<cli> listen <session_id>` as a **background command** (not a daemon — it exits `0` on reply).
    - **When `listen` exits and wakes you**: start a fresh background `<cli> listen <session_id>` **first** before working. This keeps the session alive (`working`) and lets the user interrupt mid-task.

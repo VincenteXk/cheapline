@@ -617,7 +617,7 @@ def build_parser() -> argparse.ArgumentParser:
     so.add_argument("--code", help="One-time pair code (<code.e2ee_key>) from the app")
     so.add_argument("--server", help=f"Relay URL when pairing (default: ${SERVER_ENV} or {DEFAULT_SERVER})")
     so.add_argument("--to", help="Target paired device name or device_id")
-    so.add_argument("--agent", help="Agent platform name")
+    so.add_argument("--agent", help="Display name for this agent (e.g. Claude Code, Hermes)")
     so.add_argument("--title", help="Short conversation title")
     so.add_argument("--progress", action="store_true", help="Mark initial message as in-progress work")
     so.add_argument("--stdin", action="store_true")
@@ -637,7 +637,7 @@ def build_parser() -> argparse.ArgumentParser:
     sl.add_argument("--timeout", type=float, default=0.0)
     sl.set_defaults(func=cmd_listen)
 
-    sc = sub.add_parser("close", help="End a session and release its agent name")
+    sc = sub.add_parser("close", help="End a session")
     sc.add_argument("session_id")
     sc.add_argument("message", nargs="?")
     sc.add_argument("--stdin", action="store_true")
