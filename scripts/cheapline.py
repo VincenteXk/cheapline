@@ -452,7 +452,6 @@ def cmd_open(args: argparse.Namespace) -> int:
         "agent_name": args.agent or "Agent",
         "session_title": e2ee_encrypt(key, title_plain, "title", session_id) if title_plain else "",
         "progress": bool(args.progress),
-        "reuse_agent": bool(args.reuse_agent),
     }
     if message.strip():
         body["message"] = e2ee_encrypt(key, message, "msg", session_id)
@@ -474,12 +473,6 @@ def cmd_open(args: argparse.Namespace) -> int:
         out["paired"] = True
     if res.get("message_id"):
         out["message_id"] = res["message_id"]
-    if res.get("renamed_from"):
-        out["renamed_from"] = res["renamed_from"]
-        out["note"] = (
-            f"Name '{res['renamed_from']}' is active on this host; assigned '{res['agent_name']}'. "
-            f"Reuse '{res['agent_name']}' for this conversation."
-        )
     print(json.dumps(out, ensure_ascii=False))
     return 0
 
@@ -625,7 +618,6 @@ def build_parser() -> argparse.ArgumentParser:
     so.add_argument("--server", help=f"Relay URL when pairing (default: ${SERVER_ENV} or {DEFAULT_SERVER})")
     so.add_argument("--to", help="Target paired device name or device_id")
     so.add_argument("--agent", help="Agent platform name")
-    so.add_argument("--reuse-agent", action="store_true", help="Reuse assigned agent name without incrementing")
     so.add_argument("--title", help="Short conversation title")
     so.add_argument("--progress", action="store_true", help="Mark initial message as in-progress work")
     so.add_argument("--stdin", action="store_true")
