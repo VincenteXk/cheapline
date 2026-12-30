@@ -4,7 +4,7 @@ Turn your phone into a lightweight `1 Human ↔ 1 Agent` communication bridge fo
 
 - **Zero-dependency CLI**: single-file Python 3 standard-library script (`scripts/cheapline.py`) — 5 commands (`status`, `open`, `send`, `listen`, `close`), no `pip install`, no virtualenv.
 - **0-token standby & mid-task interruption**: run `listen` in the background on async runtimes (or `send --wait` on sync runtimes) with accurate 4-state tracking (`waiting`, `working`, `offline`, `closed`).
-- **One-step pairing & multi-device safe**: copy a 2-line pairing prompt from the Cheapline app and paste it to any agent (`open --code <code>`); pairing a friend's phone never overwrites your default device.
+- **One-step pairing & multi-device safe**: copy a 2-line pairing prompt from the Cheapline app and paste it to any agent (`open --code <code>`); when multiple devices are paired, `open` requires `--to <device>` so messages never go to the wrong phone.
 
 ## Install
 

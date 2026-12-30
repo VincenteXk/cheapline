@@ -19,22 +19,20 @@ Credentials live outside this skill in `~/.cheapline/config.json` — **never re
 
 | Task | Command |
 | :--- | :--- |
-| Check devices & active sessions | `<cli> status` |
 | Start session (pair in 1 step if given code) | `<cli> open [--code <code>] [--to <device>] --agent "<platform>" --title "<short title>" ["<initial msg>"]` |
 | Send reply (hand turn back to user) | `<cli> send <session_id> "<text>"` (or `--stdin` for multi-line / Markdown) |
 | Send progress (still working) | `<cli> send <session_id> --progress "<status update>"` |
 | Send & block for reply (sync runtimes) | `<cli> send <session_id> --wait "<text>"` |
 | Listen in background (async runtimes) | `<cli> listen <session_id>` (exits `0` with user reply) |
 | End session | `<cli> close <session_id> ["<closing note>"]` |
+| Check devices & active sessions | `<cli> status` |
 
 On Windows PowerShell, ensure UTF-8 encoding when piping non-ASCII text into `--stdin`.
 
 ## Protocol
 
-1. **Pairing & opening**:
-   - When given a pairing code, run `open --code <code> --agent "<your platform>" --title "<short title>" "<brief greeting>"` in one step (never overwrites an existing default device unless `--default` is passed).
-   - If the open response reports an auto-incremented `agent_name` (e.g. `Cursor1`), keep reusing that exact name for the rest of this conversation.
-   - If you ever lose track of `session_id` (e.g. after compaction), run `status`.
+1. **Opening**:
+   - Start a session with `open --agent "<your platform>" --title "<short title>" "<brief greeting>"` (add `--code <code>` if given a pairing code).
 2. **Runtimes with background command notifications** (e.g. Antigravity, Claude Code):
    - After `open`, immediately start `<cli> listen <session_id>` as a **background command** (not a daemon — it exits `0` on reply).
    - **When `listen` exits and wakes you**: start a fresh background `<cli> listen <session_id>` **first** before working. This keeps the session alive (`working`) and lets the user interrupt mid-task.
